@@ -20,3 +20,4 @@
 #define NEXT_STAGE_NAME_ADDR 0x109763F0
 #define STORY_FLAGS_BASE_ADDR 0x1506bb24
 #define LINK_PTR 0x10474be4
+#define AP_SLOT_NAME_ADDR 0x028F8868 // if we ever want to implement that without kernel reads somehow...

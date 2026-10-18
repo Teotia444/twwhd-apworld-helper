@@ -15,12 +15,12 @@
 int client_fd = -1, server_fd = -1;
 
 int server_setup() {
-    uint32_t ip;
-    ACGetAssignedAddress(&ip);
-	if (ip == 0) {
-        DEBUG_FUNCTION_LINE_ERR("The console is not connected to a network");
-		return -1;
-	}
+    //uint32_t ip;
+    //nn::ac::GetAssignedAddress(&ip);
+	//if (ip == 0) {
+    //    DEBUG_FUNCTION_LINE_ERR("The console is not connected to a network");
+	//	return -1;
+	//}
 	if(server_fd = socket(AF_INET, SOCK_STREAM, 0), server_fd < 0) return 1;
     struct sockaddr_in server_addr{};
 	server_addr.sin_family = AF_INET;
@@ -103,20 +103,20 @@ void serverScope(std::stop_token stop){
     struct pollfd pfd;
 
     if(server_setup() != 0) {
-        serverTakedown();
         if(!stop.stop_requested()) {
             char text[1024];
             snprintf(text, 1024, "Warning: lost connection to your wifi network (errno: %d). Restart your Wii U!", errno);
             NotificationModule_AddInfoNotification(text);
         }
+        serverTakedown();
         return;
     }
 
     while (!stop.stop_requested()){
-        uint32_t hostIpAddress = 0;
-        ACGetAssignedAddress(&hostIpAddress);
-        if(hostIpAddress == 0) break;
-
+        //uint32_t hostIpAddress = 0;
+        //nn::ac::GetAssignedAddress(&hostIpAddress);
+        //if(hostIpAddress == 0) break;
+        
         pfd = {
             .fd = server_fd,
             .events = POLLIN
@@ -136,9 +136,9 @@ void serverScope(std::stop_token stop){
             .events = POLLIN
         };
         while (!stop.stop_requested()) {
-            hostIpAddress = 0;
-            nn::ac::GetAssignedAddress(&hostIpAddress);
-            if(hostIpAddress == 0) break;
+            // hostIpAddress = 0;
+            // nn::ac::GetAssignedAddress(&hostIpAddress);
+            // if(hostIpAddress == 0) break;
             
             if (poll(&pfd, 1, 100) <= 0) continue;
             if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) break;
@@ -189,10 +189,11 @@ void serverScope(std::stop_token stop){
         close(client_fd);
         client_fd = -1;
     }
-    serverTakedown();
+
     if(!stop.stop_requested()) {
         char text[1024];
         snprintf(text, 1024, "Warning: lost connection to your wifi network (errno: %d). Restart your Wii U!", errno);
         NotificationModule_AddInfoNotification(text);
     }
+    serverTakedown();
 }
