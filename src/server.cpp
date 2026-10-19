@@ -170,6 +170,10 @@ void serverScope(std::stop_token stop){
                 DEBUG_FUNCTION_LINE("Notification command");
                 payload_len += addNotification(payload, payload_len, client_msg);
                 break;
+            case 's':
+                DEBUG_FUNCTION_LINE("Get AP slot command");
+                payload_len += getSlotName(payload, payload_len, client_msg);
+                break;
             default:
                 DEBUG_FUNCTION_LINE("Unknown command : %c", client_msg[0]);
                 payload_len += snprintf(&payload[payload_len], 256, "\"command\": \"unknown\", \"result\": 0");

@@ -12,6 +12,7 @@
 
 
 #include <notifications/notifications.h>
+#include <coreinit/dynload.h>
 
 std::queue<std::string> currentlyLoadedNotifications;
 std::queue<std::string> toBeLoadedNotifications;
@@ -266,3 +267,19 @@ int addNotification(char* payload, int payload_len, char client_msg[256]){
     return snprintf(&payload[payload_len], 256, "\"command\": \"addNotification\", \"result\": %d", res);
 }
 
+int getSlotName(char* payload, int payload_len, char client_msg[256]){
+    char slotName[0x40] = {'\0'};
+    // we have to fetch the text offset from here. this is unlikely to shift around and is prob
+    // always gonna sit at 0x0BF80000. out of good practice we might as well though.
+    std::vector<OSDynLoad_NotifyData> rplInfos;
+    rplInfos.resize(OSDynLoad_GetNumberOfRPLs());
+    OSDynLoad_GetRPLInfo(0, rplInfos.size(), rplInfos.data());
+    for (auto& rpl : rplInfos) {
+        if(strstr(rpl.name, "cking.rpx") != NULL){
+            // the text section is actually not read protected so we dont need kernel copies lol
+            strcpy(slotName, (char*)(rpl.textOffset + AP_SLOT_NAME_ADDR));
+        }
+    }
+    DEBUG_FUNCTION_LINE("ap slot name is %s", slotName);
+    return snprintf(&payload[payload_len], 256, "\"command\": \"getSlotName\", \"data\": \"%s\", \"result\": %d", slotName, strlen(slotName) > 0 ? 0 : 1);
+}
