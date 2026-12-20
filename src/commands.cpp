@@ -67,7 +67,7 @@ int giveItem(char* payload, int payload_len, char client_msg[256]){
 int updateStatus(char* payload, int payload_len, char client_msg[256]){
     /*
         update: current flags bitfield/, all stages bitfield/, chart bitfield/, story flag/, big octos stuff/, mmode/, curr stage/, health/, item get val ?/, expected idx /
-        delivery bag content/, mail flags/
+        delivery bag content/, mail flags/, current text id/
     */
 
     int res = 0;
@@ -93,6 +93,7 @@ int updateStatus(char* payload, int payload_len, char client_msg[256]){
     std::array<uint8_t,8> dBag_content;
     std::array<uint8_t,8> dBag_flags;
 
+    uint32_t currentText;
 
     for (int i = 0; i < 0xE; i++) {
         auto* temp_chest_bitfield = reinterpret_cast<const std::array<uint8_t, 4>*>(BASE_CHESTS_BITFLD_ADDR + (0x24*i));
@@ -119,6 +120,7 @@ int updateStatus(char* payload, int payload_len, char client_msg[256]){
     expectedIdx = *((uint8_t*)(EXPECTED_INDEX_ADDR));
     dBag_content = *reinterpret_cast<std::array<uint8_t,8>*>(LETTER_BASE_ADDR);
     dBag_flags = *reinterpret_cast<std::array<uint8_t,8>*>(LETTER_OWND_ADDR);
+    currentText = *((uint32_t*)CURR_TEXT_ID_ADDR);
 
 #pragma region Json building
     std::string client_output = "\"command\": \"update\", \"data\": {";
@@ -215,7 +217,9 @@ int updateStatus(char* payload, int payload_len, char client_msg[256]){
         if(j>0) client_output += ", ";
         client_output += std::to_string(dBag_flags[j]);
     }
-    client_output += "]}, \"result\": " + std::to_string(res);
+    client_output += "]";
+    client_output += ", \"curr_text_id\": " + std::to_string(currentText);
+    client_output += "}, \"result\": " + std::to_string(res);
 
 #pragma endregion
     
