@@ -59,6 +59,12 @@ int giveItem(char* payload, int payload_len, char client_msg[256]){
         uint8_t value = atoi(&client_msg[1]);
         *((uint8_t*)(DATA_OFFSET + DCOMIFG_ITEM_BYTE)) = value;
         DEBUG_FUNCTION_LINE("recieved item id 0x%02X", value);
+        // we'll finish by trying to remove all incident fathers letter from the player inventory
+        for (int i = 0; i < 9; i++){
+            if(*(uint8_t*)(LETTER_BASE_ADDR+i) == 0x98) // fathers letter id
+                *(uint8_t*)(LETTER_BASE_ADDR+i) = 0xFF;
+        }
+        
     }
 
     return snprintf(&payload[payload_len], 256, "\"command\": \"giveItem\", \"result\": %d", res);
